@@ -1,0 +1,197 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "MARVEL ALLIES",
+  "start": {
+    "program": [
+      "marvel_ultimate_alliance_bundle.exe"
+    ],
+    "opens": "launcher"
+  },
+  "games": [
+    {
+      "id": "mua2",
+      "name": "Marvel: Ultimate Alliance 2",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua2",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "4156082F",
+      "saves": [
+        "{install}/user_data/mua2/B13EBABEBABEBABE",
+        "{install}/user_data/mua2/4156082F",
+        "{install}/user_data/mua2/achievements",
+        "{install}/user_data/mua2/game_settings.toml"
+      ]
+    },
+    {
+      "id": "mua1gold",
+      "name": "Marvel: Ultimate Alliance Gold Edition",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua1-gold",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "415607DA",
+      "saves": [
+        "{install}/user_data/mua1_gold/B13EBABEBABEBABE",
+        "{install}/user_data/mua1_gold/415607DA",
+        "{install}/user_data/mua1_gold/achievements",
+        "{install}/user_data/mua1_gold/game_settings.toml"
+      ]
+    },
+    {
+      "id": "mua1",
+      "name": "Marvel: Ultimate Alliance",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua1",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "415607DA",
+      "saves": [
+        "{install}/user_data/mua1/B13EBABEBABEBABE",
+        "{install}/user_data/mua1/415607DA",
+        "{install}/user_data/mua1/achievements",
+        "{install}/user_data/mua1/game_settings.toml"
+      ]
+    },
+    {
+      "id": "spiderman",
+      "name": "Spider-Man: Friend or Foe",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua1",
+        "--fox_spiderman=true",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "415607FA",
+      "saves": [
+        "{install}/user_data/spiderman/B13EBABEBABEBABE",
+        "{install}/user_data/spiderman/415607FA",
+        "{install}/user_data/spiderman/achievements",
+        "{install}/user_data/spiderman/game_settings.toml"
+      ]
+    }
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{install}/user_data/settings.toml"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Plein écran",
+      "help": "F11 change aussi en jeu.",
+      "choices": [
+        {
+          "label": "Oui",
+          "set": {
+            "fullscreen": "true"
+          }
+        },
+        {
+          "label": "Non",
+          "set": {
+            "fullscreen": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "fullscreen": "false"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Résolution du jeu",
+      "help": "720p est celle de la console.",
+      "choices": [
+        {
+          "label": "720p",
+          "set": {
+            "resolution_scale": "1"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "resolution_scale": "2"
+          }
+        },
+        {
+          "label": "2160p (4K)",
+          "set": {
+            "resolution_scale": "3"
+          }
+        }
+      ],
+      "defaults": {
+        "resolution_scale": "1"
+      }
+    },
+    {
+      "id": "fps",
+      "label": "Compteur de FPS",
+      "help": "F9 l'affiche ou le cache en jeu.",
+      "choices": [
+        {
+          "label": "Caché",
+          "set": {
+            "mua_show_frame_counter": "false"
+          }
+        },
+        {
+          "label": "Affiché",
+          "set": {
+            "mua_show_frame_counter": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "mua_show_frame_counter": "false"
+      }
+    }
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{install}/user_data"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}"
+      }
+    ],
+    "game": [
+      {
+        "path": "{install}/game"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Mes sauvegardes",
+      "help": "Le dossier de tes sauvegardes et réglages.",
+      "open": "saves"
+    }
+  ],
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  }
+}

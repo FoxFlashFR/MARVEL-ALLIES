@@ -1,0 +1,20 @@
+LIBRARY version.dll
+EXPORTS
+ GetFileVersionInfoA = r0 @1
+ GetFileVersionInfoByHandle = r1 @2
+ GetFileVersionInfoExA = r2 @3
+ GetFileVersionInfoExW = r3 @4
+ GetFileVersionInfoSizeA = r4 @5
+ GetFileVersionInfoSizeExA = r5 @6
+ GetFileVersionInfoSizeExW = r6 @7
+ GetFileVersionInfoSizeW = r7 @8
+ GetFileVersionInfoW = r8 @9
+ VerFindFileA = r9 @10
+ VerFindFileW = r10 @11
+ VerInstallFileA = r11 @12
+ VerInstallFileW = r12 @13
+ VerLanguageNameA = r13 @14
+ VerLanguageNameW = r14 @15
+ VerQueryValueA = r15 @16
+ VerQueryValueW = r16 @17
+ FrameGenW @18

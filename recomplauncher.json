@@ -1,0 +1,196 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "MARVEL ALLIES",
+  "repo": "FoxFlashFR/MARVEL-ALLIES",
+  "prepare": {
+    "program": [
+      "MARVEL ALLIES.exe"
+    ],
+    "args": [
+      "--preparer"
+    ],
+    "label": "Installing saulob's official engine and MARVEL ALLIES",
+    "done": [
+      "{install}/marvel_ultimate_alliance_bundle.exe",
+      "{install}/version.dll"
+    ]
+  },
+  "start": {
+    "program": [
+      "MARVEL ALLIES.exe"
+    ],
+    "args": [
+      "--lancer"
+    ],
+    "opens": "launcher"
+  },
+  "games": [
+    {
+      "id": "mua2",
+      "name": "Marvel: Ultimate Alliance 2",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua2",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "4156082F",
+      "saves": [
+        "{install}/user_data/mua2/B13EBABEBABEBABE",
+        "{install}/user_data/mua2/4156082F",
+        "{install}/user_data/mua2/achievements",
+        "{install}/user_data/mua2/game_settings.toml"
+      ]
+    },
+    {
+      "id": "mua1gold",
+      "name": "Marvel: Ultimate Alliance Gold Edition",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua1-gold",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "415607DA",
+      "saves": [
+        "{install}/user_data/mua1_gold/B13EBABEBABEBABE",
+        "{install}/user_data/mua1_gold/415607DA",
+        "{install}/user_data/mua1_gold/achievements",
+        "{install}/user_data/mua1_gold/game_settings.toml"
+      ]
+    },
+    {
+      "id": "mua1",
+      "name": "Marvel: Ultimate Alliance",
+      "console": "x360",
+      "args": [
+        "--mua_game=mua1",
+        "--mua_skip_launcher=true"
+      ],
+      "opens": "game",
+      "title_id": "415607DA",
+      "saves": [
+        "{install}/user_data/mua1/B13EBABEBABEBABE",
+        "{install}/user_data/mua1/415607DA",
+        "{install}/user_data/mua1/achievements",
+        "{install}/user_data/mua1/game_settings.toml"
+      ]
+    }
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{install}/user_data/settings.toml"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "help": "F11 also switches it in the game.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "fullscreen": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "fullscreen": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "fullscreen": "false"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Render resolution",
+      "help": "720p is the console's own.",
+      "choices": [
+        {
+          "label": "720p",
+          "set": {
+            "resolution_scale": "1"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "resolution_scale": "2"
+          }
+        },
+        {
+          "label": "2160p (4K)",
+          "set": {
+            "resolution_scale": "3"
+          }
+        }
+      ],
+      "defaults": {
+        "resolution_scale": "1"
+      }
+    },
+    {
+      "id": "fps",
+      "label": "FPS counter",
+      "help": "F9 shows or hides it in the game.",
+      "choices": [
+        {
+          "label": "Hidden",
+          "set": {
+            "mua_show_frame_counter": "false"
+          }
+        },
+        {
+          "label": "Shown",
+          "set": {
+            "mua_show_frame_counter": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "mua_show_frame_counter": "false"
+      }
+    }
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{install}/user_data"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}"
+      }
+    ],
+    "game": [
+      {
+        "path": "{install}/game"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "My saves",
+      "help": "The folder of your saves and settings.",
+      "open": "saves"
+    }
+  ],
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  }
+}
