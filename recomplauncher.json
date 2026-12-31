@@ -3,18 +3,96 @@
   "format": 1,
   "name": "MARVEL ALLIES",
   "repo": "FoxFlashFR/MARVEL-ALLIES",
+  "inputs": [
+    {
+      "id": "engine",
+      "label": "saulob's official engine: MarvelUltimateAlliance-v0.2.0-windows-x64.zip",
+      "help": "The PC port MARVEL ALLIES runs on, free on github.com/saulob/marvel-ultimate-alliance-bundle-recompiled (Releases, v0.2.0). Needed once.",
+      "role": "other",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mua2",
+      "label": "Your Marvel: Ultimate Alliance 2 disc image (.iso)",
+      "help": "Xbox 360, Media ID 39B3E2C9.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "4156082F"
+        ]
+      }
+    },
+    {
+      "id": "mua1gold",
+      "label": "Your Marvel: Ultimate Alliance Gold Edition disc image (.iso)",
+      "help": "Xbox 360, Media ID 5A20A6D4. The first edition is another disc.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "415607DA"
+        ]
+      }
+    },
+    {
+      "id": "mua1",
+      "label": "Your Marvel: Ultimate Alliance disc image (.iso)",
+      "help": "Xbox 360, Media ID 26848425. The Gold Edition is another disc.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "415607DA"
+        ]
+      }
+    }
+  ],
   "prepare": {
     "program": [
       "MARVEL ALLIES.exe"
     ],
     "args": [
-      "--preparer"
+      "--preparer",
+      "--moteur={input:engine}",
+      "--mua2={input:mua2}",
+      "--mua1gold={input:mua1gold}",
+      "--mua1={input:mua1}"
     ],
-    "label": "Installing saulob's official engine and MARVEL ALLIES",
+    "label": "Installing the engine, MARVEL ALLIES and your game",
     "done": [
       "{install}/marvel_ultimate_alliance_bundle.exe",
       "{install}/version.dll"
-    ]
+    ],
+    "keeps_copy": true
   },
   "start": {
     "program": [
@@ -23,6 +101,9 @@
     "args": [
       "--lancer"
     ],
+    "env": {
+      "WINEDLLOVERRIDES": "version=n,b"
+    },
     "opens": "launcher"
   },
   "games": [
@@ -41,6 +122,9 @@
         "{install}/user_data/mua2/4156082F",
         "{install}/user_data/mua2/achievements",
         "{install}/user_data/mua2/game_settings.toml"
+      ],
+      "inputs": [
+        "mua2"
       ]
     },
     {
@@ -58,6 +142,9 @@
         "{install}/user_data/mua1_gold/415607DA",
         "{install}/user_data/mua1_gold/achievements",
         "{install}/user_data/mua1_gold/game_settings.toml"
+      ],
+      "inputs": [
+        "mua1gold"
       ]
     },
     {
@@ -75,6 +162,9 @@
         "{install}/user_data/mua1/415607DA",
         "{install}/user_data/mua1/achievements",
         "{install}/user_data/mua1/game_settings.toml"
+      ],
+      "inputs": [
+        "mua1"
       ]
     }
   ],
@@ -171,7 +261,7 @@
     ],
     "logs": [
       {
-        "path": "{install}"
+        "path": "{install}/logs"
       }
     ],
     "game": [
@@ -188,6 +278,11 @@
       "open": "saves"
     }
   ],
+  "exit_codes": {
+    "21": "MARVEL ALLIES isn't set up yet. Run Easy Setup again.",
+    "22": "The game's program couldn't start. Your antivirus may have removed it: run Easy Setup again.",
+    "23": "This game isn't installed yet. Pick its disc image on the game's page."
+  },
   "system": {
     "windows": {
       "version": "10"
