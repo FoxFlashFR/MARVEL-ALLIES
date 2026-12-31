@@ -4,17 +4,19 @@
 
 *Par FoxFlashFR. [English below](#english).*
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 Marvel: Ultimate Alliance, l'Édition Gold et Marvel: Ultimate Alliance 2 (Xbox 360) sur PC, dans une seule appli au style comics, **en français**.
 
 **Aucun fichier de jeu n'est fourni.** Il te faut l'image (.iso) de ton propre disque Xbox 360 de chaque jeu.
 
 ## Jouer
 
-1. Prends `MARVEL-ALLIES-Installateur.exe` dans les [Releases](../../releases/latest) et ouvre-le.
+1. Prends le `.zip` dans les [Releases](../../releases/latest), sors tout dans un dossier, ouvre `MARVEL ALLIES.exe` et clique sur INSTALLER.
 2. Choisis ton jeu en haut, puis « Installer depuis l'ISO ».
 3. JOUER !
 
-Avec **RecompLauncher**, prends plutôt le `.zip` : il contient `recomplauncher.json`.
+Avec **RecompLauncher**, tout se fait depuis sa page. Il te demandera l'image de ton disque et, une seule fois, le moteur officiel de saulob : [MarvelUltimateAlliance-v0.2.0-windows-x64.zip](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled/releases/tag/v0.2.0).
 
 ## Ce que ça apporte
 
@@ -31,7 +33,7 @@ Avec **RecompLauncher**, prends plutôt le `.zip` : il contient `recomplauncher.
 
 ## Merci
 
-- **[saulob](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled)** : le portage PC qui fait tourner les trois jeux. MARVEL ALLIES télécharge sa version officielle, non modifiée, et s'ajoute par-dessus. Sans son travail, rien de tout ça n'existerait.
+- **[saulob](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled)** : le portage PC qui fait tourner les trois jeux. MARVEL ALLIES utilise sa version officielle, non modifiée (téléchargée depuis sa page, ou choisie par toi dans RecompLauncher), et s'ajoute par-dessus. Sans son travail, rien de tout ça n'existerait.
 - **[KaikoClanworth1](https://github.com/KaikoClanworth1/mua3-native)** : MUA3 Native.
 - **[ReXGlue](https://github.com/rexglue/rexglue-sdk)** et **[TRG Launcher](https://github.com/TekRantGaming/trg-launcher)**.
 - miniz, miniaudio, stb_vorbis, Dear ImGui, les polices Bangers et Comic Neue. Détails dans [les licences](installateur/lic/licences.txt).
@@ -46,9 +48,9 @@ Marvel: Ultimate Alliance, its Gold Edition and Marvel: Ultimate Alliance 2 (Xbo
 
 **No game files are included.** You need the disc image (.iso) of your own Xbox 360 disc for each game.
 
-Get `MARVEL-ALLIES-Installateur.exe` from the [Releases](../../releases/latest), open it, pick your game, then "Install from ISO". With **RecompLauncher**, use the `.zip`, which holds `recomplauncher.json`.
+Get the `.zip` from the [Releases](../../releases/latest), unzip everything, open `MARVEL ALLIES.exe` and press INSTALL, then pick your game and "Install from ISO". With **RecompLauncher**, everything happens on its page: it asks for your disc image and, once, for saulob's official engine, [MarvelUltimateAlliance-v0.2.0-windows-x64.zip](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled/releases/tag/v0.2.0).
 
-The three games run on [saulob's PC port](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled), downloaded unmodified from its official page. MARVEL ALLIES adds the French texts, the app, ultrawide, picture options, a counter, achievements and save copies on top of it.
+The three games run on [saulob's PC port](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled), unmodified, from its official page. MARVEL ALLIES adds the French texts, the app, ultrawide, picture options, a counter, achievements and save copies on top of it.
 
 ---
 
