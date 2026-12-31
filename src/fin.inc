@@ -16,6 +16,9 @@ static int Import(BYTE* m, const char* nom, void* mien, void** orig) {
   for (auto d = (IMAGE_IMPORT_DESCRIPTOR*)(m + dir.VirtualAddress); d->Name; ++d) { if (!d->OriginalFirstThunk) continue; auto a = (ULONGLONG*)(m + d->OriginalFirstThunk); auto t = (void**)(m + d->FirstThunk); for (; *a; ++a, ++t) if (!(*a >> 63) && !strcmp((char*)m + (DWORD)*a + 2, nom)) { *orig = *t; return Poser((BYTE*)t, (BYTE*)&mien, 8); } }
   return 0;
 }
+// RecompLauncher installe lui-meme chaque version : le lanceur ne cherche pas de mise a jour quand c'est lui qui l'ouvre.
+static BOOL WINAPI PasDeMaj(void*, LPCWSTR, DWORD, LPVOID, DWORD, DWORD, DWORD_PTR) { SetLastError(12029); return FALSE; }
+static void SansMaj() { void* v = 0; if (GetEnvironmentVariableA("RECOMPLAUNCHER", 0, 0) > 0) Journal("mises a jour : laissees a RecompLauncher (%d)", Import(g_base, "WinHttpSendRequest", (void*)&PasDeMaj, &v)); }
 static void Preparer() { BYTE* rt = (BYTE*)GetModuleHandleW(L"rexruntime.dll"); int n = Import(g_base, "TerminateProcess", (void*)&Terminer, (void**)&g_terminer) + Import(g_base, "_Exit", (void*)&Sortir, (void**)&g_sortir); if (rt) n += Import(rt, "_Exit", (void*)&Sortir, (void**)&g_sortir); Journal("jeu : retour au lanceur a la fermeture (%d)", n); }
 static BOOL CALLBACK Trouver(HWND h, LPARAM) { DWORD p; GetWindowThreadProcessId(h, &p); RECT r; if (p != GetCurrentProcessId() || !IsWindowVisible(h) || !GetClientRect(h, &r) || r.right < 300) return TRUE; g_f = h; return FALSE; }
 static void Touche(DL* d, float L, float H, double t) {  // appelee a chaque image

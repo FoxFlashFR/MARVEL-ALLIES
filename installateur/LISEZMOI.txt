@@ -1,8 +1,8 @@
-﻿MARVEL ALLIES 0.3.5, par FoxFlashFR
+﻿MARVEL ALLIES 0.3.6, par FoxFlashFR
 Marvel Ultimate Alliance 1, Gold et 2 (Xbox 360) sur PC, avec Gold et Ultimate Alliance 2 en français (voix en anglais).
 
 POUR JOUER
-1. Lance MARVEL ALLIES (raccourci sur le bureau ou menu Démarrer).
+1. Ouvre MARVEL ALLIES.exe et clique sur INSTALLER. Ensuite, lance-le par son raccourci.
 2. Choisis ton jeu en haut, puis « Installer depuis l'ISO » : il faut ton propre ISO Xbox 360.
 3. Les textes de Gold et d'Ultimate Alliance 2 passent en français tout seuls. Pour l'anglais : page Jeu, « Langue ».
 4. JOUER !
@@ -16,7 +16,7 @@ F11 = plein écran ou fenêtre.
 BON À SAVOIR
 - Aucun fichier du jeu n'est fourni, et rien n'est envoyé sur Internet par MARVEL ALLIES.
 - Tes parties sont dans le dossier user_data : garde-le si tu changes de PC.
-- Pour l'enlever : Paramètres de Windows > Applications > MARVEL ALLIES. Le jeu et tes parties restent.
+- Pour l'enlever : supprime son dossier (garde user_data pour tes parties). Avec RecompLauncher, passe par sa page.
 
 Moteur : portage PC de saulob avec ReXGlue. Projet de fans, sans lien avec Marvel, Activision ou Microsoft.
 Licences : dossier licences.

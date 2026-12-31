@@ -5,7 +5,8 @@ typedef std::wstring W; static const wchar_t* const kJeux[] = {L"mua1", L"mua1_g
 static volatile LONG g_travail, g_etat; static volatile double g_quand = -99; static CRITICAL_SECTION g_cs; static std::string g_derniere; static volatile bool g_pret; static HWND g_fen;  // etat : 1 copie faite, 2 rien a copier, 3 rate, 4 parties remises, 5 mauvais fichier
 struct Fich { W c; std::string z; uint64_t t; DWORD n; };
 static W Donnees() { wchar_t p[MAX_PATH]; GetModuleFileNameW(g_moi, p, MAX_PATH); *wcsrchr(p, L'\\') = 0; return W(p) + L"\\user_data"; }
-static W Dossier() { wchar_t p[1024]; DWORD t = sizeof p; if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders", L"Personal", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, 0, p, &t)) ExpandEnvironmentStringsW(L"%USERPROFILE%\\Documents", p, 1024); return W(p) + L"\\MARVEL ALLIES\\Parties"; }
+static bool AvecRL() { static int v = -1; if (v < 0) v = GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", 0, 0) > 0; return v > 0; }  // ouvert par RecompLauncher : tout reste dans le dossier du jeu
+static W Dossier() { wchar_t p[1024]; if (AvecRL() && GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", p, 1024) - 1 < 1000) return W(p) + L"\\Parties"; DWORD t = sizeof p; if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders", L"Personal", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, 0, p, &t)) ExpandEnvironmentStringsW(L"%USERPROFILE%\\Documents", p, 1024); return W(p) + L"\\MARVEL ALLIES\\Parties"; }
 static bool Partie(const std::string& z) {  // seulement ce qui est a la joueuse : contenus de type 1 (parties), profil, succes
   return z.find("/00000001/") != z.npos || z.find("/profile/") != z.npos || z.find("/achievements/") != z.npos;
 }
@@ -25,7 +26,7 @@ static int Copier(bool toujours, const wchar_t* suffixe) {
   auto v = Tout(); if (!Vraie(v)) return 2; char mk[24], av[24]; snprintf(mk, 24, "%016llx", (unsigned long long)Marque(v)); if (!toujours && Opt("parties_copie", av, 24) && !strcmp(av, mk) && !Recente().empty()) return 1;
   mz_zip_archive z; memset(&z, 0, sizeof z); if (!mz_zip_writer_init_heap(&z, 0, 1 << 20)) return 3; bool ok = true; int n = 0; for (auto& f : v) { std::string s; if (!Lire(f.c, s)) { ok = false; break; } ok = ok && mz_zip_writer_add_mem(&z, f.z.c_str(), s.data(), s.size(), 6); ++n; }
   void* p = 0; size_t t = 0; ok = ok && mz_zip_writer_finalize_heap_archive(&z, &p, &t); mz_zip_writer_end(&z); SYSTEMTIME q; GetLocalTime(&q); wchar_t nom[80]; swprintf(nom, 80, *suffixe ? L"\\parties-%04d-%02d-%02d%ls-%02dh%02d-%02d.zip" : L"\\parties-%04d-%02d-%02d%ls.zip", q.wYear, q.wMonth, q.wDay, suffixe, q.wHour, q.wMinute, q.wSecond); ok = ok && Ecrire(Dossier() + nom, p, t); if (p) mz_free(p);
-  Journal("parties : %d fichiers copies dans Documents (%d)", n, ok); if (ok) OptMettre("parties_copie", mk); return ok ? 1 : 3;
+  Journal("parties : %d fichiers copies (%d)", n, ok); if (ok) OptMettre("parties_copie", mk); return ok ? 1 : 3;
 }
 static bool Sain(const std::string& z) {  // un .zip vient peut-etre d'ailleurs : on n'ecrit que des parties, et seulement dans les dossiers des jeux
   if (z.size() > 300 || !Partie(z) || z.find('\\') != z.npos || z.find(':') != z.npos || z.find("//") != z.npos || z.find("..") != z.npos || z.back() == '/') return false; for (char c : z) if ((BYTE)c < 32 || strchr("*?\"<>|", c)) return false;
@@ -82,6 +83,7 @@ static void Page(void* ui) {
   if (e == 1) t = g_fr ? "Copie faite ! Elle est dans Documents > MARVEL ALLIES > Parties." : "Copied! See Documents > MARVEL ALLIES > Parties."; else if (e == 2) t = g_fr ? "Il n'y a pas encore de partie \xC3\xA0 copier." : "There are no saves to copy yet."; else if (e == 3) t = g_fr ? "La copie n'a pas pu se faire. Ferme le jeu et v\xC3\xA9rifie qu'il reste de la place." : "The copy failed. Close the game and check the free space.";
   else if (e == 4) t = g_fr ? "Tes parties sont remises !" : "Your saves are back!"; else if (e == 5) t = g_fr ? "Ce fichier n'est pas une copie de tes parties." : "This file is not a copy of your saves.";
   else t = d.empty() ? (g_fr ? "Copi\xC3\xA9" "es toutes seules dans Documents. Pour remettre une copie : glisse le fichier sur cette fen\xC3\xAAtre." : "Copied by themselves to Documents. To restore a copy, drop the file on this window.") : (g_fr ? "Copi\xC3\xA9" "es toutes seules dans Documents. Pour en remettre une : glisse le fichier ici. Derni\xC3\xA8re copie : " : "Copied by themselves to Documents. To restore one, drop the file here. Last copy: ") + d;
+  if (AvecRL()) for (auto x : {std::pair<const char*, const char*>{"Documents > MARVEL ALLIES > Parties", "recompdata > Parties"}, {"dans Documents", "dans le dossier du jeu"}, {"to Documents", "to the game's folder"}}) { size_t i = t.find(x.first); if (i != t.npos) { t.replace(i, strlen(x.first), x.second); break; } }
   Ligne(ui, "My saves", t.c_str()); static const char* const n[] = {"Copy now", "Restore a copy"}; int k = Choisir(ui, "patch_parties", n, 2, -1); if (k >= 0 && !g_occupe) Lancer(k ? Choisie : Maintenant);
 }
 }  // namespace parties

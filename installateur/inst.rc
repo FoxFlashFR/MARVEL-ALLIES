@@ -14,8 +14,8 @@
 21 RCDATA "../src/comic.ttf"
 22 RCDATA "logo420.png"
 1 VERSIONINFO
-FILEVERSION 0,3,5,0
-PRODUCTVERSION 0,3,5,0
+FILEVERSION 0,3,6,0
+PRODUCTVERSION 0,3,6,0
 FILETYPE VFT_APP
 BEGIN
  BLOCK "StringFileInfo"
@@ -23,10 +23,10 @@ BEGIN
   BLOCK "040c04b0"
   BEGIN
    VALUE "CompanyName", "FoxFlashFR"
-   VALUE "FileDescription", "Installateur de MARVEL ALLIES"
-   VALUE "FileVersion", "0.3.5"
+   VALUE "FileDescription", "MARVEL ALLIES"
+   VALUE "FileVersion", "0.3.6"
    VALUE "ProductName", "MARVEL ALLIES"
-   VALUE "ProductVersion", "0.3.5"
+   VALUE "ProductVersion", "0.3.6"
   END
  END
  BLOCK "VarFileInfo"
