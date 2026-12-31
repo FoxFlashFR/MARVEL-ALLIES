@@ -30,4 +30,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version || github.ref_name }}
-        run: gh release create "v${VERSION#v}" "sortie/MARVEL-ALLIES-v${VERSION#v}-Windows-x64.zip" --target "$GITHUB_SHA" --title "MARVEL ALLIES ${VERSION#v}" --notes-file NOTES.md
+        run: |  # GitHub repond parfois par une erreur 500 : on reessaie
+          for i in 1 2 3 4 5; do
+            gh release create "v${VERSION#v}" "sortie/MARVEL-ALLIES-v${VERSION#v}-Windows-x64.zip" --target "$GITHUB_SHA" --title "MARVEL ALLIES ${VERSION#v}" --notes-file NOTES.md && exit 0
+            sleep $((i * 20))
+          done
+          exit 1
