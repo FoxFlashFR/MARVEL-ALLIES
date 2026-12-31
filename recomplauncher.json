@@ -5,20 +5,6 @@
   "repo": "FoxFlashFR/MARVEL-ALLIES",
   "inputs": [
     {
-      "id": "engine",
-      "label": "saulob's official engine: MarvelUltimateAlliance-v0.2.0-windows-x64.zip",
-      "help": "The PC port MARVEL ALLIES runs on, free on github.com/saulob/marvel-ultimate-alliance-bundle-recompiled (Releases, v0.2.0). Needed once.",
-      "role": "other",
-      "formats": [
-        {
-          "type": "file",
-          "extensions": [
-            "zip"
-          ]
-        }
-      ]
-    },
-    {
       "id": "mua2",
       "label": "Your Marvel: Ultimate Alliance 2 disc image (.iso)",
       "help": "Xbox 360, Media ID 39B3E2C9.",
@@ -82,7 +68,6 @@
     ],
     "args": [
       "--preparer",
-      "--moteur={input:engine}",
       "--mua2={input:mua2}",
       "--mua1gold={input:mua1gold}",
       "--mua1={input:mua1}"
@@ -92,7 +77,18 @@
       "{install}/marvel_ultimate_alliance_bundle.exe",
       "{install}/version.dll"
     ],
-    "keeps_copy": true
+    "keeps_copy": true,
+    "options": [
+      {
+        "id": "engine",
+        "label": "saulob's official engine (needed)",
+        "note": "The PC port MARVEL ALLIES runs on. Downloaded once from saulob's GitHub page, unmodified (84 MB).",
+        "required": true,
+        "args": [
+          "--telecharger-moteur"
+        ]
+      }
+    ]
   },
   "start": {
     "program": [

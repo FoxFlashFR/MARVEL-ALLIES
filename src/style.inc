@@ -74,7 +74,7 @@ static std::string Trad(const std::string& s, int prof = 0) {
   return s;
 }
 // Nom et version de l'edition (affichage seulement : la mise a jour garde la version du portage d'origine).
-#define EDITION "0.3.6"
+#define EDITION "0.3.7"
 static const char kEdition[] = "MARVEL ALLIES"; static std::string g_portage;  // version du portage, lue dans l'en-tete
 static void Editer(const std::string& k, std::string& r) {
   if (k.rfind("ReXGlue SDK", 0) == 0 && k.find("TRG Launcher") != k.npos) { r += g_fr ? "   \xc2\xb7   portage PC d'origine : saulob" : "   \xc2\xb7   original PC port: saulob"; return; }
