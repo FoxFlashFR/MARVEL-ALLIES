@@ -1,10 +1,9 @@
-**Nouveau : installation complète depuis RecompLauncher.** Tu choisis l'image de ton disque et le moteur officiel de saulob, il s'occupe du reste et ouvre directement ton jeu.
+**Avec RecompLauncher, plus besoin de chercher le moteur de saulob** : il est téléchargé tout seul pendant l'installation, depuis sa page officielle et sans modification. Tu choisis juste l'image de ton disque.
 
-- Un seul fichier à prendre : le `.zip`. Sors tout, ouvre `MARVEL ALLIES.exe`, clique sur INSTALLER.
-- Avec RecompLauncher, tout reste dans le dossier du jeu, et rien n'est téléchargé sans toi. Prends d'abord [le moteur officiel v0.2.0 de saulob](https://github.com/saulob/marvel-ultimate-alliance-bundle-recompiled/releases/tag/v0.2.0) (`MarvelUltimateAlliance-v0.2.0-windows-x64.zip`).
+Sans RecompLauncher : sors tout le `.zip`, ouvre `MARVEL ALLIES.exe`, clique sur INSTALLER.
 
 Aucun fichier de jeu n'est fourni : il te faut l'image (.iso) de ton propre disque Xbox 360.
 
 ---
 
-**New: full setup from RecompLauncher.** Pick your disc image and saulob's official v0.2.0 engine; it does the rest and opens your game directly. One file to get: the `.zip`. No game files are included: you need the disc image (.iso) of your own Xbox 360 disc.
+**In RecompLauncher, no need to look for saulob's engine any more**: it's downloaded during setup, unmodified, from his official page. You only pick your disc image. No game files are included: you need the disc image (.iso) of your own Xbox 360 disc.
