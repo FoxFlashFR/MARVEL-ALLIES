@@ -7,7 +7,7 @@ on:
       version:
         description: 'Version'
         required: true
-        default: '0.3.5'
+        default: '0.3.6'
 permissions:
   contents: write
 jobs:
@@ -25,11 +25,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: MARVEL-ALLIES
-          path: |
-            sortie/MARVEL-ALLIES-Installateur.exe
-            sortie/MARVEL-ALLIES-windows-x64.zip
+          path: sortie/MARVEL-ALLIES-v*-Windows-x64.zip
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version || github.ref_name }}
-        run: gh release create "v${VERSION#v}" sortie/MARVEL-ALLIES-Installateur.exe sortie/MARVEL-ALLIES-windows-x64.zip --target "$GITHUB_SHA" --title "MARVEL ALLIES ${VERSION#v}" --notes-file NOTES.md
+        run: gh release create "v${VERSION#v}" "sortie/MARVEL-ALLIES-v${VERSION#v}-Windows-x64.zip" --target "$GITHUB_SHA" --title "MARVEL ALLIES ${VERSION#v}" --notes-file NOTES.md
