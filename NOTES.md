@@ -1,9 +1,17 @@
-**Avec RecompLauncher, plus besoin de chercher le moteur de saulob** : il est téléchargé tout seul pendant l'installation, depuis sa page officielle et sans modification. Tu choisis juste l'image de ton disque.
+## MARVEL ALLIES 0.3.8
 
-Sans RecompLauncher : sors tout le `.zip`, ouvre `MARVEL ALLIES.exe`, clique sur INSTALLER.
+**Cloud Saves dans RecompLauncher : tous tes jeux sont maintenant couverts.**
 
-Aucun fichier de jeu n'est fourni : il te faut l'image (.iso) de ton propre disque Xbox 360.
+- **Spider-Man: Friend or Foe** : tes parties, succès et réglages sont maintenant copiés après chaque session, et envoyés sur ton compte RecompLauncher si tu actives Cloud Saves.
+- **Marvel: Ultimate Alliance, Gold Edition et Ultimate Alliance 2** l'étaient déjà : rien ne change pour eux.
+
+Tes parties restent au même endroit sur ton PC. Aucun fichier de jeu n'est fourni.
 
 ---
 
-**In RecompLauncher, no need to look for saulob's engine any more**: it's downloaded during setup, unmodified, from his official page. You only pick your disc image. No game files are included: you need the disc image (.iso) of your own Xbox 360 disc.
+**Cloud Saves in RecompLauncher: all your games are now covered.**
+
+- **Spider-Man: Friend or Foe**: your saves, achievements and settings are now copied after every session, and sent to your RecompLauncher account if you turn Cloud Saves on.
+- **Marvel: Ultimate Alliance, Gold Edition and Ultimate Alliance 2** already were: nothing changes for them.
+
+Your saves stay in the same place on your PC. No game files are included.

@@ -249,6 +249,12 @@
       }
     }
   ],
+  "saves": [
+    "{install}/user_data/spiderman/B13EBABEBABEBABE",
+    "{install}/user_data/spiderman/415607FA",
+    "{install}/user_data/spiderman/achievements",
+    "{install}/user_data/spiderman/game_settings.toml"
+  ],
   "folders": {
     "saves": [
       {
