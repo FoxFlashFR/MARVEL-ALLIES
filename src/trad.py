@@ -178,6 +178,8 @@ Sets everything below in one click. Balanced: steady 60 FPS. Beautiful: DLSS or 
 Precise is much slower: with DLSS, FSR 3.1 or x2 the game can fall very low. Choose Fast for far more FPS.|Précis est bien plus lent : avec DLSS, FSR 3.1 ou le x2, le jeu peut tomber très bas. Choisis Rapide pour bien plus de FPS.
 Rendering engine|Moteur de rendu
 Precise|Précis
+Fast: far more FPS. In this game, DLSS and FSR 3.1 only work with Precise: with Fast they stay off, and edges are smoothed another way. If the picture has a flaw, go back to Precise.|Rapide : bien plus de FPS. Dans ce jeu, DLSS et FSR 3.1 ne marchent qu'avec Précis : avec Rapide ils restent coupés, et les bords sont lissés autrement. Si l'image a un défaut, remets Précis.
+On AMD Radeon cards, Precise can be very slow. If the game drops below 60 FPS, try Fast. If the picture has a flaw, go back to Precise.|Sur les cartes AMD Radeon, Précis peut être très lent. Si le jeu passe sous 60 FPS, essaie Rapide. Si l'image a un défaut, remets Précis.
 Fast|Rapide
 Fast draws the game directly with your graphics card: far more FPS. DLSS and FSR 3.1 now work with it too. If the picture has a flaw, go back to Precise.|Rapide dessine le jeu directement avec ta carte graphique : bien plus de FPS. DLSS et FSR 3.1 marchent maintenant avec lui. Si l'image a un défaut, remets Précis.
 TAA always comes with NVIDIA DLSS. In this game it costs FPS and can leave a trail behind moving heroes: for the smoothest picture, set Upscaling to Off and take Extreme.|Le TAA est toujours compris avec NVIDIA DLSS. Dans ce jeu, il coûte des FPS et peut laisser une traînée derrière les héros qui bougent : pour l'image la plus fluide, mets Mise à l'échelle sur Non et prends Extrême.

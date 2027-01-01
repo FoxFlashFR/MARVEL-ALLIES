@@ -192,6 +192,7 @@ static bool Memes(const Etat& e, const Profil& p) {
   return up && Egal(e.mo, p.mo) && Egal(e.ech, p.ech) && Egal(e.aa, p.aa) && Egal(e.ani, p.ani) && Egal(e.tr, p.tr) && Egal(e.om, p.om) && Egal(e.mem, p.mem) && (tempo || Egal(e.eff, p.eff));
 }
 static bool (*Liste)(void*, const char*, const char*, const char*, const char*, const Vec*);
+static bool Radeon() { static int v = -1; if (v < 0) { v = 0; DISPLAY_DEVICEW d; d.cb = sizeof d; for (DWORD i = 0; EnumDisplayDevicesW(0, i, &d, 0); ++i) if (d.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE && wcsstr(d.DeviceID, L"VEN_1002")) v = 1; } return v; }
 static bool HautGraphismes(void* ui, const char* a, const char* b, const char* c, const char* d, const Vec* v) {
   Reglages* r = *(Reglages**)(*(BYTE**)ui + 0x1e0); Etat e; Tout(r, e); int sel = -1; for (int i = 0; i < 4; ++i) if (Memes(e, kProfils[i])) sel = i;
   Ligne(ui, "Quick profile", "Sets everything below in one click. Balanced: steady 60 FPS. Beautiful: DLSS or FSR 3.1 with the fast engine. Ultra: fast engine and best details.");
@@ -202,7 +203,10 @@ static bool HautGraphismes(void* ui, const char* a, const char* b, const char* c
     Ecrire(r, "present_cas_additional_sharpness", p.net); Ecrire(r, "present_dither", p.tr); Ecrire(r, "d3d12_dlss_pre_scene_native", p.om); Ecrire(r, "d3d12_dlss_pre_scene_scale", p.om); Ecrire(r, "texture_cache_memory_limit_soft", p.mem); Ecrire(r, "texture_cache_memory_limit_hard", p.memd);
     Ecrire(r, "render_target_path_d3d12", p.mo); strcpy(e.mo, p.mo); char f[8]; sprintf(f, "%d", k == 1 ? 60 : Palier()); Ecrire(r, "mua_frame_rate", f);
   }
-  Ligne(ui, "Rendering engine", Egal(e.mo, "rov") ? "Precise is much slower: with DLSS, FSR 3.1 or x2 the game can fall very low. Choose Fast for far more FPS." : "Fast draws the game directly with your graphics card: far more FPS. DLSS and FSR 3.1 now work with it too. If the picture has a flaw, go back to Precise.");
+  const bool ancien = Egal(e.jeu, "mua1-gold") || (Egal(e.jeu, "mua1") && g_quatre != 2);  // Ultimate Alliance 1 ou Gold, pas Spider-Man
+  Ligne(ui, "Rendering engine", Egal(e.mo, "rtv") && ancien ? "Fast: far more FPS. In this game, DLSS and FSR 3.1 only work with Precise: with Fast they stay off, and edges are smoothed another way. If the picture has a flaw, go back to Precise."
+        : Egal(e.mo, "rov") && Radeon() ? "On AMD Radeon cards, Precise can be very slow. If the game drops below 60 FPS, try Fast. If the picture has a flaw, go back to Precise."
+        : Egal(e.mo, "rov") ? "Precise is much slower: with DLSS, FSR 3.1 or x2 the game can fall very low. Choose Fast for far more FPS." : "Fast draws the game directly with your graphics card: far more FPS. DLSS and FSR 3.1 now work with it too. If the picture has a flaw, go back to Precise.");
   static const char* const nM[] = {"Precise", "Fast"}; k = Choisir(ui, "patch_moteur", nM, 2, Egal(e.mo, "rtv"));
   if (k >= 0) { Ecrire(r, "render_target_path_d3d12", k ? "rtv" : "rov"); }
   return Liste(ui, a, b, c, d, v);
@@ -278,6 +282,8 @@ static bool Choix(void* ui, const char* titre, const char*, const char*, const c
 
 // ---------------------------------------------------------------- langue du jeu et du lanceur
 static HANDLE g_lang; static bool g_langVoulue, g_langRate, g_langChange;
+// Gold : le choix de la personne ; sinon celui du premier lancement ; sinon (jeu lance directement par RecompLauncher) la langue de Windows.
+static bool GoldFr() { char v[8]; if (Opt("gold_langue", v, 8) || Opt("langue_depart", v, 8)) return strcmp(v, "en") != 0; return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH; }
 static bool LireLangue() { wchar_t p[MAX_PATH + 40]; CheminPatch(p, L"langue.txt"); HANDLE h = CreateFileW(p, GENERIC_READ, 7, 0, OPEN_EXISTING, 0, 0); if (h == INVALID_HANDLE_VALUE) return true; char b[8] = {}; DWORD n; ReadFile(h, b, 7, &n, 0); CloseHandle(h); return strncmp(b, "en", 2) != 0; }
 static void PrepFini(bool); static void PrepPas();
 static void Suivre() {  // une fois par image
@@ -318,7 +324,7 @@ static bool HautJeu(void* ui, const char* a, const char* b, const char* c, bool 
     int k = Choisir(ui, "patch_langue", n, 2, g_occupe ? g_langVoulue : g_fr); if (k >= 0 && !g_occupe) { prep::g_vise_[0] = 0; prep::g_rate = false; ChangerLangue(k == 1); }
   }
   if (Egal(jeu, "mua1-gold")) {
-    static const char* const n[] = {"English", "Fran\xC3\xA7""ais"}; const char* v = OptCase("gold_langue"); bool fr = !v || strcmp(v, "en");
+    static const char* const n[] = {"English", "Fran\xC3\xA7""ais"}; bool fr = GoldFr();
     Ligne(ui, "Language", "Language of the game's texts. The voices stay in English. Applied the next time the game starts.");
     int k = Choisir(ui, "gold_langue", n, 2, fr); if (k >= 0) OptMettre("gold_langue", k ? "fr" : "en");
   }
@@ -559,6 +565,22 @@ int spider::Importe(BYTE* m, const char* n, void* f, void** o) { return fin::Imp
 static bool g_images() { return g_im.n > 5; }
 static int G_Mesurer() { return Mesurer(); }
 static void AutreJeu(const wchar_t* exe, const wchar_t* dos) { g_monExe = exe; g_monDos = dos; g_regule = false; Ecran(); if (HANDLE t = CreateThread(0, 0, Suivi, 0, 0, 0)) CloseHandle(t); }
+// Ultimate Alliance 1 et Gold : DLSS et FSR 3.1 lisent une copie de la memoire video que le moteur rapide ne tient pas a jour dans ces deux jeux (le pont de pont.inc n'existe que pour MUA 2 et Spider-Man) :
+// l'image sortait abimee. Ici, avec le moteur rapide, on les laisse coupes et on lisse les bords autrement. Les reglages de la personne ne changent pas.
+namespace sain {
+static bool (*g_vrai)(Vue*, Vue*); static bool Est(const Vue* k, const char* n) { return k->n == strlen(n) && !memcmp(k->p, n, k->n); }
+static bool Regle(Vue* k, Vue* v) {
+  if ((Est(k, "d3d12_fsr3_mode") || Est(k, "d3d12_dlss_mode")) && !Est(v, "off")) { Vue a = {"swap_post_effect", 16}, b = {"fxaa_extreme", 12}, c = {"off", 3}; g_vrai(&a, &b); Journal("jeu : FSR 3.1 / DLSS coupe (il faut le moteur precis dans ce jeu), bords lisses autrement"); return g_vrai(k, &c); }
+  return g_vrai(k, v);
+}
+static void Preparer(const wchar_t* dos) {
+  wchar_t f[90]; swprintf(f, 90, L"user_data\\%ls\\game_settings.toml", dos); char mo[16] = "rov", up[32] = "off", ec[16] = "1", aa[32] = "none"; Reglage(kComm, "render_target_path_d3d12", mo, 16);
+  if (!Reglage(f, "mua_upscaler", up, 32)) Reglage(kComm, "mua_upscaler", up, 32); if (!Reglage(f, "resolution_scale", ec, 16)) Reglage(kComm, "resolution_scale", ec, 16); if (!Reglage(f, "swap_post_effect", aa, 32)) Reglage(kComm, "swap_post_effect", aa, 32);
+  DISPLAY_DEVICEW d; d.cb = sizeof d; char c[160] = "?"; for (DWORD i = 0; EnumDisplayDevicesW(0, i, &d, 0); ++i) if (d.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) WideCharToMultiByte(CP_UTF8, 0, d.DeviceString, -1, c, 160, 0, 0);
+  Journal("jeu : %ls, carte %s, moteur %s, agrandissement %s, resolution x%s, lissage %s", dos, c, mo, up, ec, aa); if (strcmp(mo, "rtv") || (strcmp(up, "fsr3") && strcmp(up, "dlss"))) return;
+  int n = fin::Import(g_base, "?SetFlagByName@cvar@rex@@YA_NV?$basic_string_view@DU?$char_traits@D@std@@@std@@0@Z", (void*)&Regle, (void**)&g_vrai); Journal("jeu : reglages de depart surveilles (%d)", n);
+}
+}
 static void Jeu2() {
   Ecran(); if (HANDLE t = CreateThread(0, 0, Suivi, 0, 0, 0)) CloseHandle(t);
   Cadences(0x3837120, true); char mo[16] = "rov"; Reglage(L"user_data\\settings.toml", "render_target_path_d3d12", mo, 16); bool rapide = !strcmp(mo, "rtv") && Garder(); Journal("jeu : moteur %s", rapide ? "rapide" : "precis");
@@ -596,6 +618,6 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD raison, LPVOID) {
   { wchar_t a[MAX_PATH + 40], b[MAX_PATH + 40]; GetModuleFileNameW(h, a, MAX_PATH); wcscpy(wcsrchr(a, L'\\') + 1, L"patch-fr"); CheminPatch(b, L""); b[wcslen(b) - 1] = 0; if (GetFileAttributesW(b) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(a) != INVALID_FILE_ATTRIBUTES) MoveFileW(a, b); }
   g_fr = LireLangue(); if (_wcsnicmp(nom, L"marvel_ultimate_alliance_", 25)) return TRUE;
   if (!_wcsicmp(nom, L"marvel_ultimate_alliance_bundle.exe")) { if (GetEnvironmentVariableA("RECOMPLAUNCHER", 0, 0) > 0 && wcsstr(GetCommandLineW(), L"--mua_skip_launcher=true")) SetEnvironmentVariableA("FOX_DIRECT", "1"); g_essai = GetEnvironmentVariableA("PATCH_FR_COMPTEUR", 0, 0) > 0; if (g_essai) { g_im.fps = 73; g_im.bas1 = 61; g_im.ms = 13.7f; g_im.regul = 58; g_im.gpu = 97; g_pc.cpu = 38; g_pc.ram = 14.2f; g_pc.ramT = 31.9f; g_pc.vram = 6.4f; g_pc.vramT = 15.9f; g_im.hz = 180; g_im.palier = 90; g_im.n = 200; for (int i = 0; i < 512; ++i) g_im.ecart[i] = .0137 + .004 * sin(i * 1.7) + (i % 37 ? 0 : .012); } spider::Lanceur(); fin::SansMaj(); { static const BYTE v[] = {0x48, 0xc7, 0x85, 0xd0, 0x0a, 0, 0, 0x19, 0, 0, 0}, z = 0; if (!memcmp(g_base + 0x2667f5, v, 11)) Poser(g_base + 0x2667fc, &z, 1); } Lanceur(); if (HANDLE t = CreateThread(0, 0, Titre, 0, 0, 0)) CloseHandle(t); if (Style(g_base, false)) { Prendre(fPlacer, IG("SetCursorScreenPos") "YAXAEBUImVec2@@@Z"); Prendre(fSouris, IG("GetMousePos") "YA?AUImVec2@@XZ"); } }
-  else { if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua2.exe")) Jeu2(); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1_gold.exe") && gold::Voulu()) gold::Francais(); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_spiderman.exe")) spider::Preparer(); if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1_gold.exe")) AutreJeu(L"marvel_ultimate_alliance_mua1_gold.exe", L"mua1_gold"); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1.exe")) AutreJeu(L"marvel_ultimate_alliance_mua1.exe", L"mua1"); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_spiderman.exe")) AutreJeu(L"marvel_ultimate_alliance_spiderman.exe", L"spiderman"); if (Style(g_base, true)) { char x[8]; if (GetEnvironmentVariableA("PATCH_FR_SUCCES", x, 8)) g_essaiSucces = atoi(x); succes::Preparer(); } fin::Preparer(); }
+  else { if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua2.exe")) Jeu2(); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1_gold.exe") && gold::Voulu()) gold::Francais(); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_spiderman.exe")) spider::Preparer(); if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1_gold.exe")) sain::Preparer(L"mua1_gold"), AutreJeu(L"marvel_ultimate_alliance_mua1_gold.exe", L"mua1_gold"); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_mua1.exe")) sain::Preparer(L"mua1"), AutreJeu(L"marvel_ultimate_alliance_mua1.exe", L"mua1"); else if (!_wcsicmp(nom, L"marvel_ultimate_alliance_spiderman.exe")) AutreJeu(L"marvel_ultimate_alliance_spiderman.exe", L"spiderman"); if (Style(g_base, true)) { char x[8]; if (GetEnvironmentVariableA("PATCH_FR_SUCCES", x, 8)) g_essaiSucces = atoi(x); succes::Preparer(); } fin::Preparer(); }
   return TRUE;
 }

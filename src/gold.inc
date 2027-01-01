@@ -26,7 +26,7 @@ static void Convertir(BYTE* ctx, BYTE* b) {
   InterlockedExchangeAdd(&faits, g);
 }
 static DWORD WINAPI Compte(void*) { long v = 0; for (;;) { Sleep(20000); if (faits != v) { v = faits; Journal("gold : %ld textes traduits", v); } } }
-static bool Voulu() { char v[8]; return !Opt("gold_langue", v, 8) || strcmp(v, "en"); }  // francais tant que personne n'a choisi l'anglais
+static bool Voulu() { return GoldFr(); }
 }
 namespace archive { static void Installer(); }
 namespace gold {
