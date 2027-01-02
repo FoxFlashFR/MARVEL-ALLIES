@@ -109,9 +109,9 @@
       "console": "x360",
       "args": [
         "--mua_game=mua2",
-        "--mua_skip_launcher=true"
+        "--mua_launcher=true"
       ],
-      "opens": "game",
+      "opens": "launcher",
       "title_id": "4156082F",
       "saves": [
         "{install}/user_data/mua2/B13EBABEBABEBABE",
@@ -129,9 +129,9 @@
       "console": "x360",
       "args": [
         "--mua_game=mua1-gold",
-        "--mua_skip_launcher=true"
+        "--mua_launcher=true"
       ],
-      "opens": "game",
+      "opens": "launcher",
       "title_id": "415607DA",
       "saves": [
         "{install}/user_data/mua1_gold/B13EBABEBABEBABE",
@@ -149,9 +149,9 @@
       "console": "x360",
       "args": [
         "--mua_game=mua1",
-        "--mua_skip_launcher=true"
+        "--mua_launcher=true"
       ],
-      "opens": "game",
+      "opens": "launcher",
       "title_id": "415607DA",
       "saves": [
         "{install}/user_data/mua1/B13EBABEBABEBABE",
