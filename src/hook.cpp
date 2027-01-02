@@ -388,6 +388,17 @@ static void Rendre() {
   if (!Reglage(kComm, "render_target_path_d3d12", m, 16) || strcmp(m, "rtv") || !Reglage(kMua2, "mua_upscaler", u, 32) || strcmp(u, "off")) return;
   bool ok = Regler(kComm, "swap_post_effect", "\"none\"") & Regler(kMua2, "mua_upscaler", "\"dlss\"") & Regler(kMua2, "mua_upscale_quality", "\"quality\""); Journal("lanceur : DLSS Qualite remis comme avant (%d)", ok);
 }
+// Memoire des textures : 384 Mo d'office, c'est peu pour une carte recente, et le jeu recharge alors souvent les memes. « Grande » si une carte du PC a 8 Go ou plus et que la personne n'a jamais choisi.
+static float Vram() {  // memoire de la plus grosse carte presente, en Go (0 si inconnue)
+  float mx = 0; DISPLAY_DEVICEW d; d.cb = sizeof d; for (DWORD i = 0; EnumDisplayDevicesW(0, i, &d, 0); ++i) for (int j = 0; j < 12; ++j) {
+    wchar_t k[140], nm[256]; swprintf(k, 140, L"SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\%04d", j); DWORD n = sizeof nm; ULONGLONG v = 0;
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, k, L"DriverDesc", RRF_RT_REG_SZ, 0, nm, &n) || wcscmp(nm, d.DeviceString)) continue; n = sizeof v; if (!RegGetValueW(HKEY_LOCAL_MACHINE, k, L"HardwareInformation.qwMemorySize", RRF_RT_ANY, 0, &v, &n) && v / 1073741824.f > mx) mx = v / 1073741824.f; }
+  return mx;
+}
+static void MemoireTextures() {
+  char v[16]; if (Reglage(kComm, "texture_cache_memory_limit_soft", v, 16) || Reglage(kComm, "texture_cache_memory_limit_hard", v, 16)) return; const float g = Vram(); if (g < 7.5f) return;
+  const bool a = Regler(kComm, "texture_cache_memory_limit_soft", "2048"), b = Regler(kComm, "texture_cache_memory_limit_hard", "4096"); Journal("lanceur : carte de %.0f Go, memoire des textures grande (%d %d)", g, a, b);
+}
 // Le lanceur cache DLSS et FSR 3.1 quand le moteur rapide est choisi. On lui repond toujours « precis » : ils restent la, et marchent avec les deux moteurs (pont.inc).
 static Txt* (*g_lireDrapeau)(Txt*, Vue*);
 static Txt* LireDrapeau(Txt* o, Vue* n) { static const char k[] = "render_target_path_d3d12"; if (n && n->n == sizeof k - 1 && !memcmp(n->p, k, n->n)) { static bool dit; if (!dit) { dit = true; Journal("lanceur : DLSS et FSR 3.1 toujours proposes"); } *o = T("rov"); return o; } return g_lireDrapeau(o, n); }
@@ -442,7 +453,7 @@ struct Fonc; static void DessinPage(Fonc*, void*);
 static void Lanceur() {
   if (memcmp(g_base + 0x384f5c, "Anti-aliasing", 14) || memcmp(g_base + 0x390a95, "Smooths jagged edges", 20)) { Journal("lanceur : version inconnue, aucune option ajoutee"); return; }
   Ligne = (decltype(Ligne))(g_base + 0x13460); Boutons = (decltype(Boutons))(g_base + 0x13620); Liste = (decltype(Liste))(g_base + 0x13e40); Bascule = (decltype(Bascule))(g_base + 0x14340);
-  PleinEcran(); Format(); Rendre(); Proposer(); Agrandir(); Cadences(0x3728a0); if (memcmp(g_base + 0x36f9d0, "mua_dlss_bridge.dll", 20)) Journal("lanceur : version inconnue, pas de verification d'avance"); else pre::Lancer();
+  PleinEcran(); Format(); Rendre(); MemoireTextures(); Proposer(); Agrandir(); Cadences(0x3728a0); if (memcmp(g_base + 0x36f9d0, "mua_dlss_bridge.dll", 20)) Journal("lanceur : version inconnue, pas de verification d'avance"); else pre::Lancer();
   if (Detourner(0x199ca, "\x48\x8b\x01\xff\x50\x10", (void*)&DessinPage)) { const BYTE nop = 0x90; Poser(g_base + 0x199cf, &nop, 1); } else g_sansSpecs = true;
   bool a = Detourner(0x27bfcc, "\xe8\x9f\x79\xd9\xff\x90", (void*)&Choix), b = Detourner(0x277e79, "\xe8\xc2\xbf\xd9\xff\x90", (void*)&HautGraphismes), c = Detourner(0x281d34, "\xe8\x07\x26\xd9\xff\x0f", (void*)&HautJeu); if (!Detourner(0x274840, "\xe8\x1b\xec\xd9\xff\x49", (void*)&TailleFenetre)) Journal("lanceur : taille de fenetre toujours affichee");
   Journal("lanceur : options graphiques %d, profils %d, langue %d", a, b, c);
@@ -451,7 +462,7 @@ static void Lanceur() {
 // On fige ce decalage (compteur jitter_index_ du module graphique, charge apres le programme).
 // Accrocs : quand un effet apparait pour la premiere fois, sa preparation prend jusqu'a 1 s. Elle se fait a part et l'effet est saute en attendant,
 // mais la fin de chaque image attendait quand meme toutes les preparations (PipelineCache::EndSubmission) : le jeu se figeait. On retire cette attente.
-enum { kLumieres = 1, kAccrocs = 2 };
+enum { kLumieres = 1, kAccrocs = 2, kSeul = 4 };  // kSeul : rien d'autre que les accrocs
 #include "pont.inc"
 static bool g_pont;
 static void File(HMODULE m);
@@ -463,7 +474,7 @@ static DWORD WINAPI Module(void* quoi) {
     if (!taille || memcmp(q, av, 7)) Journal("jeu : module graphique inconnu, lumieres non stabilisees"); else Journal("jeu : lumieres stables %s", Poser(q, non, 7) ? "actives" : "refusees");
   }
   if (g_pont) pont::Finir(m);
-  File(m);
+  if (!((intptr_t)quoi & kSeul)) File(m);
   if ((intptr_t)quoi & kAccrocs) {
     static const BYTE av[] = {0x48, 0x8b, 0x86, 0xb8, 4, 0, 0, 0x48, 0x3b, 0x86, 0xc0, 4, 0, 0, 0x0f, 0x84, 6, 1, 0, 0, 0x48, 0x89, 0xf1, 0xe8, 0xc3, 0xfd, 0xff, 0xff}, ap[] = {0x90, 0xe9}; BYTE* q = (BYTE*)m + 0x17dfc1;
     if (!taille || memcmp(q, av, sizeof av)) Journal("jeu : module graphique inconnu, accrocs non corriges"); else {
@@ -564,7 +575,8 @@ static bool g_images();
 int spider::Importe(BYTE* m, const char* n, void* f, void** o) { return fin::Import(m, n, f, o); }
 static bool g_images() { return g_im.n > 5; }
 static int G_Mesurer() { return Mesurer(); }
-static void AutreJeu(const wchar_t* exe, const wchar_t* dos) { g_monExe = exe; g_monDos = dos; g_regule = false; Ecran(); if (HANDLE t = CreateThread(0, 0, Suivi, 0, 0, 0)) CloseHandle(t); }
+// Les accrocs des nouveaux effets touchaient aussi Ultimate Alliance 1, Gold et Spider-Man : meme module graphique, meme attente. « Exact » dans les reglages garde l'attente.
+static void AutreJeu(const wchar_t* exe, const wchar_t* dos) { g_monExe = exe; g_monDos = dos; g_regule = false; { char as[16] = "true"; Reglage(kComm, "async_shader_compilation", as, 16); if (strcmp(as, "false")) { if (HANDLE t = CreateThread(0, 0, Module, (void*)(intptr_t)(kAccrocs | kSeul), 0, 0)) CloseHandle(t); } else Journal("jeu : chargement exact des effets, attente gardee"); } Ecran(); if (HANDLE t = CreateThread(0, 0, Suivi, 0, 0, 0)) CloseHandle(t); }
 // Ultimate Alliance 1 et Gold : DLSS et FSR 3.1 lisent une copie de la memoire video que le moteur rapide ne tient pas a jour dans ces deux jeux (le pont de pont.inc n'existe que pour MUA 2 et Spider-Man) :
 // l'image sortait abimee. Ici, avec le moteur rapide, on les laisse coupes et on lisse les bords autrement. Les reglages de la personne ne changent pas.
 namespace sain {

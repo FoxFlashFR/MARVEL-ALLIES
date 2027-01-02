@@ -29,9 +29,24 @@ static IDXGIOutput* volatile g_sortie;
 static int Mesurer() {
   IDXGIOutput* o = g_sortie; if (!o) return 0; if (o->WaitForVBlank() != S_OK) return 0; double t = Temps(); int n = 0; while (n < 40 && Temps() - t < .4) { if (o->WaitForVBlank() != S_OK) return 0; ++n; } t = Temps() - t; return n > 4 && t > 0 ? (int)(n / t + .5) : 0;
 }
+// Blocages : chaque image restee plus d'un dixieme de seconde est notee dans le journal, avec ce que le programme faisait pendant ce temps (lecture du disque, calculs),
+// pour savoir ce qui la retient. Releve ici en memoire ; ecrit par Suivi, hors du fil de l'image.
+namespace blocage {
+struct Un { double t, duree, lu, ecrit, calc; bool devant; }; static Un g_u[32]; static volatile long g_n; static double g_debut;
+static void Image(double t, double ecart) {
+  static ULONGLONG a[3]; IO_COUNTERS io = {}; FILETIME c, x, k, u; if (!g_debut) g_debut = t; if (!GetProcessIoCounters(GetCurrentProcess(), &io) || !GetProcessTimes(GetCurrentProcess(), &c, &x, &k, &u)) return;
+  auto T = [](const FILETIME& f) { return (ULONGLONG)f.dwHighDateTime << 32 | f.dwLowDateTime; }; ULONGLONG v[3] = {io.ReadTransferCount, io.WriteTransferCount, T(k) + T(u)};
+  if (ecart > .1 && a[2]) { DWORD p = 0; GetWindowThreadProcessId(GetForegroundWindow(), &p); long n = g_n; g_u[n & 31] = {t - g_debut, ecart, (v[0] - a[0]) / 1048576., (v[1] - a[1]) / 1024., (v[2] - a[2]) * 1e-7 / ecart, p == GetCurrentProcessId()}; MemoryBarrier(); g_n = n + 1; }
+  memcpy(a, v, sizeof a);
+}
+static void Ecrire() {
+  static long lu; static int notes; long n = g_n; if (n - lu > 31) lu = n - 31;
+  for (; lu < n; ++lu) { const Un& b = g_u[lu & 31]; if (++notes <= 150) Journal("jeu : blocage de %.0f ms a %d min %02d s%s : lu %.1f Mo, ecrit %.0f Ko, %.1f coeurs occupes", b.duree * 1000, (int)b.t / 60, (int)b.t % 60, b.devant ? "" : " (fenetre en arriere-plan)", b.lu, b.ecrit, b.calc); else if (notes == 151) Journal("jeu : blocages suivants non notes"); }
+}
+}
 static HRESULT STDMETHODCALLTYPE Envoyer(IDXGISwapChain* sc, UINT sync, UINT f) {
   if (!g_sortie) { static int essais; if (essais < 50) { ++essais; IDXGIOutput* o = 0; if (SUCCEEDED(sc->GetContainingOutput(&o))) g_sortie = o; } }
-  HRESULT r = sc->Present(sync, f); double t = Temps(); if (g_im.q > 0) { long i = g_im.n; g_im.t[i & 511] = t; g_im.ecart[i & 511] = t - g_im.q; g_im.n = i + 1; } g_im.q = t;
+  HRESULT r = sc->Present(sync, f); double t = Temps(); if (g_im.q > 0) { long i = g_im.n; g_im.t[i & 511] = t; g_im.ecart[i & 511] = t - g_im.q; g_im.n = i + 1; } if (g_im.q > 0) blocage::Image(t, t - g_im.q); g_im.q = t;
   static DXGI_FRAME_STATISTICS a; DXGI_FRAME_STATISTICS s = {};
   if (SUCCEEDED(sc->GetFrameStatistics(&s)) && s.PresentCount != a.PresentCount) { UINT dp = s.PresentCount - a.PresentCount, dr = s.PresentRefreshCount - a.PresentRefreshCount; if (a.PresentCount && dp < 8 && dr < 60) for (UINT k = 0; k < dp; ++k) { long i = g_im.nr; g_im.rafr[i & 127] = dp == 1 ? dr : (dr + k) / dp; g_im.nr = i + 1; } a = s; }
   Bilan(t); return r;
@@ -68,8 +83,9 @@ static DWORD WINAPI Suivi(void*) {
   HWND w = 0; for (int i = 0; i < 1200 && !w; ++i) { Sleep(50); EnumWindows(Fenetre, (LPARAM)&w); } if (!w) return 0; Sleep(3000);
   int x2 = 0; nv::Aller(g_monExe, 0, &x2); g_im.x2 = x2; char o[16] = "auto", f[16] = "60"; if (!Opt("patch_regulier", o, 16)) strcpy(o, "auto"); if (!Reglage(FicJeu(), "mua_frame_rate", f, 16)) Reglage(L"user_data\\settings.toml", "mua_frame_rate", f, 16);
   int maxi = atoi(f); bool libre = !g_regule || !strcmp(o, "free") || x2 || (maxi && maxi < 60); Regul r; double t0 = Temps(), log = t0, vu = 0; bool pret = false; int notes = 0;
+  { char a[16] = "384", b[16] = "768", e[16] = "true"; Reglage(L"user_data\\settings.toml", "texture_cache_memory_limit_soft", a, 16); Reglage(L"user_data\\settings.toml", "texture_cache_memory_limit_hard", b, 16); Reglage(L"user_data\\settings.toml", "async_shader_compilation", e, 16); Journal("jeu : memoire des textures %s a %s Mo, effets prepares a part : %s, cadence %s", a, b, e, f); }
   for (;; Sleep(250)) {
-    double t = Temps(), dt = t - t0; t0 = t; if (dt > 1) dt = 1; if (!IsWindow(w)) return 0;
+    double t = Temps(), dt = t - t0; t0 = t; if (dt > 1) dt = 1; blocage::Ecrire(); if (!IsWindow(w)) return 0;
     if (!pret || t - vu > 12) { vu = t; MONITORINFOEXW mi; mi.cbSize = sizeof mi; DEVMODEW d = {}; d.dmSize = sizeof d; if (GetMonitorInfoW(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &mi) && EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &d)) { g_im.vrr = nv::Vrr(mi.szDevice); int av = Variable(); int m = Mesurer(); if (m) { g_im.reel = m; if (m < (int)d.dmDisplayFrequency * .92f) g_im.var = 1; else if (g_im.fps < d.dmDisplayFrequency * .85f) g_im.var = 0; }
       if (!pret || g_im.hz != (int)d.dmDisplayFrequency || av != Variable()) { g_im.hz = d.dmDisplayFrequency; pret = true; Journal("jeu : ecran regle a %d Hz, mesure a %d : G-SYNC %s (pilote : %d)", g_im.hz, g_im.reel, Variable() ? "ACTIF" : "non actif", g_im.vrr); r.Debut(g_im.hz, maxi); g_im.palier = 0; if (!libre && Variable()) Limite(maxi > 0 ? maxi : g_im.hz); else if (!libre) { Limite(r.Palier()); g_im.palier = r.Palier(); Journal("jeu : ecran a %d Hz sans G-SYNC, palier %d", g_im.hz, r.Palier()); } } } }
     // Spider-Man avec le x2 : 180 images demandees + DLSS saturent la carte et l'envoi s'effondre a 14. La moitie de l'ecran suffit, le x2 fait le reste ; si meme ca ne passe pas, Secourir descend encore.

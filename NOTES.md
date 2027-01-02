@@ -1,17 +1,19 @@
-## MARVEL ALLIES 0.4.0
+## MARVEL ALLIES 0.4.1
 
-**Depuis RecompLauncher, « Jouer » ouvre maintenant MARVEL ALLIES d'abord.**
+**Moins de blocages dans Marvel: Ultimate Alliance, l'édition Gold et Spider-Man: Friend or Foe.**
 
-- **L'appli avant le jeu** : le jeu ne démarre plus directement. MARVEL ALLIES s'ouvre sur le jeu que tu as choisi, tu peux régler les graphismes, la langue ou les DLC, puis tu lances la partie.
-- **Retour à l'appli** : quand tu quittes le jeu, tu reviens dans MARVEL ALLIES. Ferme sa fenêtre pour revenir à RecompLauncher.
+- **Nouveaux effets** : la première fois qu'un effet apparaissait, le jeu pouvait se figer le temps de le préparer. Ultimate Alliance 2 avait déjà une correction ; les trois autres jeux l'ont maintenant aussi. L'effet peut juste apparaître avec un léger retard. Pour revenir à l'ancien comportement : Graphismes, « Chargement des effets », Exact.
+- **Cartes de 8 Go ou plus** : la mémoire des textures passe sur « Grande » si tu n'avais rien choisi. Ton choix, s'il existe, ne change pas.
+- **Journal plus utile** : il note chaque blocage, sa durée et ce que le jeu faisait à ce moment. Si ça bloque encore, envoie-le avec ton message.
 
-Tes sauvegardes et tes réglages ne changent pas. Aucun fichier de jeu n'est fourni.
+Tes sauvegardes ne changent pas. Aucun fichier de jeu n'est fourni.
 
 ---
 
-**From RecompLauncher, "Play" now opens MARVEL ALLIES first.**
+**Fewer freezes in Marvel: Ultimate Alliance, the Gold Edition and Spider-Man: Friend or Foe.**
 
-- **The app before the game**: the game no longer starts straight away. MARVEL ALLIES opens on the game you picked, so you can set graphics, language or DLC, then start playing.
-- **Back to the app**: when you quit the game, you return to MARVEL ALLIES. Close its window to go back to RecompLauncher.
+- **New effects**: the first time an effect appeared, the game could freeze while preparing it. Ultimate Alliance 2 already had a fix; the other three games now have it too. The effect may just show up slightly late. To go back to the old behavior: Graphics, "Loading new effects", Exact.
+- **Cards with 8 GB or more**: texture memory is now "Large" if you never chose a value. Your own choice, if any, is kept.
+- **More useful log**: it notes every freeze, how long it lasted and what the game was doing. If it still freezes, send it with your report.
 
-Your saves and settings are unchanged. No game files are included.
+Your saves are unchanged. No game files are included.
